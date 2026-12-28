@@ -199,6 +199,162 @@ function resetJourney(){
  'भारत के नक्शे पर मेरा सफर...';
  map.setView([24.5,78.5],5);
 }
+ 
+/* CINEMATIC JOURNEY UPGRADE */
+
+const kmBox=document.createElement("div");
+kmBox.id="journeyCounter";
+kmBox.style.cssText=
+"margin-top:14px;padding:14px;background:#071b2b;border:1px solid #00cfff;border-radius:12px;text-align:center";
+
+kmBox.innerHTML=`
+<div style="color:#91a8bd;font-size:11px;letter-spacing:2px">DISTANCE TRAVELLED</div>
+<div id="kmValue" style="font-size:30px;color:#00eaff;font-weight:bold;margin:8px">0 KM</div>
+<div id="stopValue" style="color:#f6bd60;font-size:13px">READY TO EXPLORE</div>
+`;
+
+document.querySelector(".info").appendChild(kmBox);
+
+function distanceKM(a,b){
+ const R=6371;
+ const rad=x=>x*Math.PI/180;
+ const dLat=rad(b[0]-a[0]);
+ const dLon=rad(b[1]-a[1]);
+ const x=Math.sin(dLat/2)**2+
+ Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*
+ Math.sin(dLon/2)**2;
+ return 2*R*Math.asin(Math.sqrt(x));
+}
+
+let animationFrame=null;
+let journeyDistance=0;
+
+const segmentDistances=points.slice(1).map((p,i)=>
+ distanceKM(points[i],p)
+);
+
+const totalJourneyKM=segmentDistances.reduce((a,b)=>a+b,0);
+
+window.startJourney=function(){
+ if(running)return;
+ running=true;
+ clearInterval(timer);
+ cancelAnimationFrame(animationFrame);
+
+ route.setLatLngs([]);
+ glow.setLatLngs([]);
+
+ let segment=0;
+ let progress=0;
+ journeyDistance=0;
+
+ const duration=1800;
+ let lastTime=null;
+
+ document.getElementById("status").innerText=
+ "Your cinematic journey begins...";
+
+ function animate(time){
+  if(!running)return;
+  if(!lastTime)lastTime=time;
+
+  const delta=Math.min(time-lastTime,50);
+  lastTime=time;
+  progress+=delta/duration;
+
+  if(segment>=points.length-1){
+   running=false;
+   route.setLatLngs(points);
+   glow.setLatLngs(points);
+
+   document.getElementById("kmValue").innerText=
+   Math.round(totalJourneyKM)+" KM";
+
+   document.getElementById("stopValue").innerText=
+   "2026 • JOURNEY COMPLETED";
+
+   document.getElementById("current").innerText=
+   "THE JOURNEY CONTINUES";
+
+   document.getElementById("status").innerText=
+   "Every road has a story.";
+
+   return;
+  }
+
+  if(progress>=1){
+   progress=0;
+   journeyDistance+=segmentDistances[segment];
+   segment++;
+   lastTime=time;
+
+   map.flyTo(points[segment],7,{
+    duration:1.3,
+    easeLinearity:0.25
+   });
+  }
+
+  const a=points[segment];
+  const b=points[segment+1];
+
+  const current=[
+   a[0]+(b[0]-a[0])*progress,
+   a[1]+(b[1]-a[1])*progress
+  ];
+
+  const partial=segmentDistances[segment]*progress;
+
+  const path=points.slice(0,segment+1);
+  path.push(current);
+
+  route.setLatLngs(path);
+  glow.setLatLngs(path);
+  moving.setLatLng(current);
+
+  document.getElementById("kmValue").innerText=
+   Math.round(journeyDistance+partial)+" KM";
+
+  document.getElementById("current").innerText=
+   locations[segment+1].name;
+
+  document.getElementById("stopValue").innerText=
+   "STOP "+(segment+2)+" / "+locations.length+
+   " • 2026";
+
+  document.getElementById("status").innerText=
+   locations[segment+1].state+
+   " • CINEMATIC JOURNEY";
+
+  animationFrame=requestAnimationFrame(animate);
+ }
+
+ map.flyTo(points[0],6,{duration:1.5});
+ animationFrame=requestAnimationFrame(animate);
+};
+
+window.resetJourney=function(){
+ running=false;
+ cancelAnimationFrame(animationFrame);
+ clearInterval(timer);
+
+ journeyDistance=0;
+ route.setLatLngs([]);
+ glow.setLatLngs([]);
+ moving.setLatLng(points[0]);
+
+ document.getElementById("kmValue").innerText="0 KM";
+ document.getElementById("stopValue").innerText=
+ "READY TO EXPLORE";
+
+ document.getElementById("current").innerText=
+ "2026 • THE JOURNEY";
+
+ document.getElementById("status").innerText=
+ "भारत के नक्शे पर मेरा सफर...";
+
+ map.setView([24.5,78.5],5);
+};
+
 </script>
 </body>
 </html>
