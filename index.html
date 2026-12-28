@@ -355,6 +355,200 @@ window.resetJourney=function(){
  map.setView([24.5,78.5],5);
 };
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Life Journey 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b14;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px 12px;background:#111b2d}
+h1{color:#65dfff;font-size:25px;margin:5px}
+.sub{color:#aabbd0;font-size:12px}
+.container{max-width:900px;margin:auto;padding:14px}
+.panel{background:#111c30;border:1px solid #293c58;border-radius:15px;padding:16px;margin-bottom:14px}
+#map{height:430px;border-radius:13px;border:2px solid #263e59}
+h2{font-size:17px;color:#70dfff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#1b2b43;border-radius:12px;padding:13px}
+.stat strong{display:block;font-size:23px;color:#ffd16b;margin-top:7px}
+.stat small{color:#aabbd0}
+button{border:0;border-radius:9px;padding:13px;background:#f5b94c;color:#111;font-weight:bold;font-size:14px}
+.controls{display:flex;gap:10px}
+.controls button{flex:1}
+#places div{padding:11px 4px;border-bottom:1px solid #293c58;font-size:13px}
+#status{color:#70dfff;margin-top:12px}
+.footer{text-align:center;color:#8192a9;font-size:10px;padding:18px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MY LIFE JOURNEY 2026</h1>
+<div class="sub">EVERY ROAD HAS A STORY • EVERY PLACE A MEMORY</div>
+</header>
+
+<div class="container">
+
+<div class="panel">
+<h2>MY TRAVEL MAP 🇮🇳</h2>
+<div id="map"></div>
+<p class="sub">Blue markers = Places visited • Lines = Illustrative journey order</p>
+</div>
+
+<div class="panel">
+<h2>MY JOURNEY COUNTER</h2>
+<div class="stats">
+<div class="stat">
+<small>TRAIN JOURNEY</small>
+<strong>5,000+ KM</strong>
+<small>Estimated</small>
+</div>
+<div class="stat">
+<small>WALKING JOURNEY</small>
+<strong>1,000–1,590 KM</strong>
+<small>Estimated</small>
+</div>
+<div class="stat">
+<small>RECORDED CAR / CAB</small>
+<strong>2,270 KM</strong>
+<small>Oct–Dec Timeline</small>
+</div>
+<div class="stat">
+<small>RECORDED MOTORCYCLE</small>
+<strong>114 KM</strong>
+<small>Oct–Dec Timeline</small>
+</div>
+<div class="stat">
+<small>RECORDED WALKING</small>
+<strong>262 KM</strong>
+<small>Oct–Dec Timeline</small>
+</div>
+<div class="stat">
+<small>PLACES ON MY MAP</small>
+<strong id="placeCount">0</strong>
+<small>Named locations</small>
+</div>
+</div>
+<p class="sub">Recorded distances and estimated distances are shown separately. Do not add overlapping categories as a verified grand total.</p>
+</div>
+
+<div class="panel">
+<h2>THE JOURNEY EXPERIENCE</h2>
+<div class="controls">
+<button onclick="play()">▶ PLAY JOURNEY</button>
+<button onclick="reset()">↻ REPLAY</button>
+</div>
+<h2 id="current">Ready to explore</h2>
+<div id="status">Your 2026 story begins here...</div>
+</div>
+
+<div class="panel">
+<h2>PLACES I VISITED</h2>
+<div id="places"></div>
+</div>
+
+<div class="footer">
+EVERY ROAD HAS A STORY • MY LIFE JOURNEY 2026
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const locations=[
+{name:"Ghaziabad",state:"Uttar Pradesh",lat:28.6692,lng:77.4538},
+{name:"Noida",state:"Uttar Pradesh",lat:28.5355,lng:77.3910},
+{name:"Bulandshahr",state:"Uttar Pradesh",lat:28.4069,lng:77.8498},
+{name:"Meerut",state:"Uttar Pradesh",lat:28.9845,lng:77.7064},
+{name:"New Delhi",state:"Delhi",lat:28.6139,lng:77.2090},
+{name:"Kashmere Gate",state:"Delhi",lat:28.6675,lng:77.2282},
+{name:"Ajmer",state:"Rajasthan",lat:26.4499,lng:74.6399},
+{name:"Marwar",state:"Rajasthan",lat:25.7500,lng:73.6000},
+{name:"Rebari",state:"Rajasthan",lat:26.0000,lng:73.5000},
+{name:"Gurugram",state:"Haryana",lat:28.4595,lng:77.0266},
+{name:"Surat",state:"Gujarat",lat:21.1702,lng:72.8311},
+{name:"Ahmedabad",state:"Gujarat",lat:23.0225,lng:72.5714},
+{name:"Jamnagar",state:"Gujarat",lat:22.4707,lng:70.0577},
+{name:"Santalpur",state:"Gujarat",lat:23.7980,lng:71.0830},
+{name:"Dholavira",state:"Gujarat",lat:23.8870,lng:70.2170},
+{name:"Sikka",state:"Gujarat",lat:22.4250,lng:69.8410}
+];
+
+const map=L.map('map').setView([24.5,78.5],5);
+
+L.tileLayer(
+'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+{attribution:'Tiles © Esri',maxZoom:18}
+).addTo(map);
+
+const markers=[];
+locations.forEach((p,i)=>{
+let m=L.circleMarker([p.lat,p.lng],{
+radius:7,color:'#fff',weight:2,
+fillColor:'#00d9ff',fillOpacity:1
+}).addTo(map);
+m.bindPopup('<b>'+p.name+'</b><br>'+p.state);
+markers.push(m);
+});
+
+const route=L.polyline([],{color:'#00d9ff',weight:4}).addTo(map);
+let index=0,timer=null;
+
+document.getElementById('placeCount').innerText=locations.length;
+
+document.getElementById('places').innerHTML=
+locations.map((p,i)=>
+'<div>📍 <b>'+p.name+'</b> — '+p.state+
+'<br><small style="color:#9bb2ca">Map location '+(i+1)+'</small></div>'
+).join('')+
+'<div>📍 Madhya Pradesh — Location pending</div>';
+
+function play(){
+if(timer)return;
+if(index>=locations.length)index=0;
+
+document.getElementById('status').innerText='Your journey is moving...';
+
+timer=setInterval(()=>{
+if(index>=locations.length){
+clearInterval(timer);
+timer=null;
+document.getElementById('current').innerText='THE JOURNEY CONTINUES ❤️';
+document.getElementById('status').innerText='Every place has a memory. Every road has a story.';
+map.fitBounds(route.getBounds(),{padding:[25,25]});
+return;
+}
+
+let p=locations[index];
+route.addLatLng([p.lat,p.lng]);
+markers[index].openPopup();
+map.flyTo([p.lat,p.lng],7,{duration:1.1});
+
+document.getElementById('current').innerText=p.name;
+document.getElementById('status').innerText=
+p.state+' • STOP '+(index+1)+' / '+locations.length;
+
+index++;
+},1800);
+}
+
+function reset(){
+clearInterval(timer);
+timer=null;
+index=0;
+route.setLatLngs([]);
+markers.forEach(m=>m.closePopup());
+document.getElementById('current').innerText='Ready to explore';
+document.getElementById('status').innerText='2026 • THE JOURNEY';
+map.setView([24.5,78.5],5);
+}
+</script>
+</body>
+</html>
+
 </script>
 </body>
 </html>
