@@ -1,1 +1,205 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY LIFE JOURNEY 2026</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#05080d;color:white;
+ font-family:Arial,sans-serif;
+}
+.app{
+ max-width:520px;margin:auto;min-height:100vh;
+ background:#080d16;padding:16px;
+}
+.top{text-align:center;padding:18px 0}
+.tag{color:#f6bd60;letter-spacing:4px;font-size:11px}
+h1{font-size:29px;margin:12px 0 5px}
+.sub{color:#9ba9bb;font-size:13px}
+#map{
+ height:55vh;min-height:350px;
+ border-radius:17px;border:1px solid #354354;
+ margin-top:15px;z-index:1;
+}
+.info{
+ background:#111b29;padding:16px;
+ border:1px solid #29384a;
+ border-radius:14px;margin-top:15px;
+}
+.info h3{margin:0 0 10px;color:#f6bd60}
+#current{font-size:23px;font-weight:bold}
+#status{color:#aab7c8;font-size:13px;margin-top:7px}
+.buttons{display:flex;gap:10px;margin-top:15px}
+button{
+ flex:1;padding:14px;border:0;border-radius:10px;
+ background:#e8a94e;color:#101010;
+ font-weight:bold;font-size:15px;
+}
+button.secondary{background:#26364b;color:white}
+.places{
+ margin-top:15px;background:#111b29;
+ padding:15px;border-radius:14px;
+}
+.places h3{color:#f6bd60;margin-top:0}
+.place{padding:9px 0;border-bottom:1px solid #26364b;
+ font-size:13px;color:#d4deeb}
+.footer{text-align:center;color:#8190a3;
+ font-size:11px;padding:20px 0}
+.leaflet-popup-content-wrapper{
+ background:#101b29;color:white;
+}
+.leaflet-popup-tip{background:#101b29}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="top">
+ <div class="tag">MY PERSONAL STORY • 2026</div>
+ <h1>MY LIFE JOURNEY</h1>
+ <div class="sub">A Year Full Of Roads, Memories & Dreams</div>
+</div>
+
+<div id="map"></div>
+
+<div class="info">
+ <h3>MY JOURNEY</h3>
+ <div id="current">2026 • The Journey</div>
+ <div id="status">भारत के नक्शे पर मेरा सफर...</div>
+ <div class="buttons">
+  <button onclick="startJourney()">▶ PLAY JOURNEY</button>
+  <button class="secondary" onclick="resetJourney()">↻ REPLAY</button>
+ </div>
+</div>
+
+<div class="places">
+ <h3>PLACES I VISITED</h3>
+ <div class="place">UP — Ghaziabad, Noida, Bulandshahr, Meerut</div>
+ <div class="place">DELHI — New Delhi, Kashmere Gate</div>
+ <div class="place">RAJASTHAN — Ajmer, Marwar, Rebari</div>
+ <div class="place">HARYANA — Gurugram</div>
+ <div class="place">MADHYA PRADESH — Location pending</div>
+ <div class="place">GUJARAT — Surat, Ahmedabad, Jamnagar, Santalpur, Dholavira, Sikka</div>
+</div>
+
+<div class="footer">
+ EVERY ROAD HAS A STORY • MY LIFE JOURNEY 2026
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const map=L.map('map',{zoomControl:false})
+ .setView([24.5,78.5],5);
+
+L.tileLayer(
+ 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+ {
+  attribution:'Tiles © Esri',
+  maxZoom:18
+ }
+).addTo(map);
+
+L.control.zoom({position:'bottomright'}).addTo(map);
+
+const locations=[
+ {name:'Ghaziabad',state:'UTTAR PRADESH',lat:28.6692,lng:77.4538},
+ {name:'Noida',state:'UTTAR PRADESH',lat:28.5355,lng:77.3910},
+ {name:'Bulandshahr',state:'UTTAR PRADESH',lat:28.4069,lng:77.8498},
+ {name:'Meerut',state:'UTTAR PRADESH',lat:28.9845,lng:77.7064},
+ {name:'New Delhi',state:'DELHI',lat:28.6139,lng:77.2090},
+ {name:'Kashmere Gate',state:'DELHI',lat:28.6675,lng:77.2276},
+ {name:'Ajmer',state:'RAJASTHAN',lat:26.4499,lng:74.6399},
+ {name:'Gurugram',state:'HARYANA',lat:28.4595,lng:77.0266},
+ {name:'Surat',state:'GUJARAT',lat:21.1702,lng:72.8311},
+ {name:'Ahmedabad',state:'GUJARAT',lat:23.0225,lng:72.5714},
+ {name:'Jamnagar',state:'GUJARAT',lat:22.4707,lng:70.0577},
+ {name:'Santalpur',state:'GUJARAT',lat:23.7980,lng:71.0830},
+ {name:'Dholavira',state:'GUJARAT',lat:23.8870,lng:70.2170},
+ {name:'Sikka',state:'GUJARAT',lat:22.4250,lng:69.8410}
+];
+
+let markers=[];
+locations.forEach((p,i)=>{
+ const marker=L.circleMarker([p.lat,p.lng],{
+  radius:6,color:'#fff',
+  fillColor:'#ffb84d',fillOpacity:1,
+  weight:2
+ }).addTo(map);
+ marker.bindPopup('<b>'+p.name+'</b><br>'+p.state);
+ markers.push(marker);
+});
+
+const points=locations.map(p=>[p.lat,p.lng]);
+let route=L.polyline([],{color:'#00eaff',weight:4,opacity:.9}).addTo(map);
+let glow=L.polyline([],{color:'#00aaff',weight:10,opacity:.2}).addTo(map);
+let moving=L.circleMarker(points[0],{
+ radius:9,color:'#fff',weight:3,
+ fillColor:'#00eaff',fillOpacity:1
+}).addTo(map);
+
+let running=false;
+let timer=null;
+
+function startJourney(){
+ if(running)return;
+ running=true;
+ clearInterval(timer);
+ route.setLatLngs([]);
+ glow.setLatLngs([]);
+ let i=0;
+
+ document.getElementById('status').innerText=
+ 'Your 2026 journey is beginning...';
+
+ timer=setInterval(()=>{
+  if(i>=points.length){
+   clearInterval(timer);
+   running=false;
+   document.getElementById('current').innerText=
+    'THE JOURNEY CONTINUES';
+   document.getElementById('status').innerText=
+    'Every place has a memory. Every road has a story.';
+   map.fitBounds(L.latLngBounds(points),{padding:[25,25]});
+   return;
+  }
+
+  const p=points[i];
+  route.addLatLng(p);
+  glow.addLatLng(p);
+  moving.setLatLng(p);
+
+  document.getElementById('current').innerText=
+   locations[i].name;
+  document.getElementById('status').innerText=
+   locations[i].state+' • MY 2026 JOURNEY';
+
+  map.flyTo(p,7,{duration:0.5});
+  i++;
+ },1800);
+}
+
+function resetJourney(){
+ clearInterval(timer);
+ running=false;
+ route.setLatLngs([]);
+ glow.setLatLngs([]);
+ moving.setLatLng(points[0]);
+ document.getElementById('current').innerText=
+ '2026 • The Journey';
+ document.getElementById('status').innerText=
+ 'भारत के नक्शे पर मेरा सफर...';
+ map.setView([24.5,78.5],5);
+}
+</script>
+</body>
+</html>
+
