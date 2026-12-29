@@ -1,460 +1,92 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MY LIFE JOURNEY 2026</title>
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#05080d;color:white;
- font-family:Arial,sans-serif;
-}
-.app{
- max-width:520px;margin:auto;min-height:100vh;
- background:#080d16;padding:16px;
-}
-.top{text-align:center;padding:18px 0}
-.tag{color:#f6bd60;letter-spacing:4px;font-size:11px}
-h1{font-size:29px;margin:12px 0 5px}
-.sub{color:#9ba9bb;font-size:13px}
-#map{
- height:55vh;min-height:350px;
- border-radius:17px;border:1px solid #354354;
- margin-top:15px;z-index:1;
-}
-.info{
- background:#111b29;padding:16px;
- border:1px solid #29384a;
- border-radius:14px;margin-top:15px;
-}
-.info h3{margin:0 0 10px;color:#f6bd60}
-#current{font-size:23px;font-weight:bold}
-#status{color:#aab7c8;font-size:13px;margin-top:7px}
-.buttons{display:flex;gap:10px;margin-top:15px}
-button{
- flex:1;padding:14px;border:0;border-radius:10px;
- background:#e8a94e;color:#101010;
- font-weight:bold;font-size:15px;
-}
-button.secondary{background:#26364b;color:white}
-.places{
- margin-top:15px;background:#111b29;
- padding:15px;border-radius:14px;
-}
-.places h3{color:#f6bd60;margin-top:0}
-.place{padding:9px 0;border-bottom:1px solid #26364b;
- font-size:13px;color:#d4deeb}
-.footer{text-align:center;color:#8190a3;
- font-size:11px;padding:20px 0}
-.leaflet-popup-content-wrapper{
- background:#101b29;color:white;
-}
-.leaflet-popup-tip{background:#101b29}
-</style>
-</head>
-
-<body>
-<div class="app">
-
-<div class="top">
- <div class="tag">MY PERSONAL STORY • 2026</div>
- <h1>MY LIFE JOURNEY</h1>
- <div class="sub">A Year Full Of Roads, Memories & Dreams</div>
-</div>
-
-<div id="map"></div>
-
-<div class="info">
- <h3>MY JOURNEY</h3>
- <div id="current">2026 • The Journey</div>
- <div id="status">भारत के नक्शे पर मेरा सफर...</div>
- <div class="buttons">
-  <button onclick="startJourney()">▶ PLAY JOURNEY</button>
-  <button class="secondary" onclick="resetJourney()">↻ REPLAY</button>
- </div>
-</div>
-
-<div class="places">
- <h3>PLACES I VISITED</h3>
- <div class="place">UP — Ghaziabad, Noida, Bulandshahr, Meerut</div>
- <div class="place">DELHI — New Delhi, Kashmere Gate</div>
- <div class="place">RAJASTHAN — Ajmer, Marwar, Rebari</div>
- <div class="place">HARYANA — Gurugram</div>
- <div class="place">MADHYA PRADESH — Location pending</div>
- <div class="place">GUJARAT — Surat, Ahmedabad, Jamnagar, Santalpur, Dholavira, Sikka</div>
-</div>
-
-<div class="footer">
- EVERY ROAD HAS A STORY • MY LIFE JOURNEY 2026
-</div>
-</div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<script>
-const map=L.map('map',{zoomControl:false})
- .setView([24.5,78.5],5);
-
-L.tileLayer(
- 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
- {
-  attribution:'Tiles © Esri',
-  maxZoom:18
- }
-).addTo(map);
-
-L.control.zoom({position:'bottomright'}).addTo(map);
-
-const locations=[
- {name:'Ghaziabad',state:'UTTAR PRADESH',lat:28.6692,lng:77.4538},
- {name:'Noida',state:'UTTAR PRADESH',lat:28.5355,lng:77.3910},
- {name:'Bulandshahr',state:'UTTAR PRADESH',lat:28.4069,lng:77.8498},
- {name:'Meerut',state:'UTTAR PRADESH',lat:28.9845,lng:77.7064},
- {name:'New Delhi',state:'DELHI',lat:28.6139,lng:77.2090},
- {name:'Kashmere Gate',state:'DELHI',lat:28.6675,lng:77.2276},
- {name:'Ajmer',state:'RAJASTHAN',lat:26.4499,lng:74.6399},
- {name:'Gurugram',state:'HARYANA',lat:28.4595,lng:77.0266},
- {name:'Surat',state:'GUJARAT',lat:21.1702,lng:72.8311},
- {name:'Ahmedabad',state:'GUJARAT',lat:23.0225,lng:72.5714},
- {name:'Jamnagar',state:'GUJARAT',lat:22.4707,lng:70.0577},
- {name:'Santalpur',state:'GUJARAT',lat:23.7980,lng:71.0830},
- {name:'Dholavira',state:'GUJARAT',lat:23.8870,lng:70.2170},
- {name:'Sikka',state:'GUJARAT',lat:22.4250,lng:69.8410}
-];
-
-let markers=[];
-locations.forEach((p,i)=>{
- const marker=L.circleMarker([p.lat,p.lng],{
-  radius:6,color:'#fff',
-  fillColor:'#ffb84d',fillOpacity:1,
-  weight:2
- }).addTo(map);
- marker.bindPopup('<b>'+p.name+'</b><br>'+p.state);
- markers.push(marker);
-});
-
-const points=locations.map(p=>[p.lat,p.lng]);
-let route=L.polyline([],{color:'#00eaff',weight:4,opacity:.9}).addTo(map);
-let glow=L.polyline([],{color:'#00aaff',weight:10,opacity:.2}).addTo(map);
-let moving=L.circleMarker(points[0],{
- radius:9,color:'#fff',weight:3,
- fillColor:'#00eaff',fillOpacity:1
-}).addTo(map);
-
-let running=false;
-let timer=null;
-
-function startJourney(){
- if(running)return;
- running=true;
- clearInterval(timer);
- route.setLatLngs([]);
- glow.setLatLngs([]);
- let i=0;
-
- document.getElementById('status').innerText=
- 'Your 2026 journey is beginning...';
-
- timer=setInterval(()=>{
-  if(i>=points.length){
-   clearInterval(timer);
-   running=false;
-   document.getElementById('current').innerText=
-    'THE JOURNEY CONTINUES';
-   document.getElementById('status').innerText=
-    'Every place has a memory. Every road has a story.';
-   map.fitBounds(L.latLngBounds(points),{padding:[25,25]});
-   return;
-  }
-
-  const p=points[i];
-  route.addLatLng(p);
-  glow.addLatLng(p);
-  moving.setLatLng(p);
-
-  document.getElementById('current').innerText=
-   locations[i].name;
-  document.getElementById('status').innerText=
-   locations[i].state+' • MY 2026 JOURNEY';
-
-  map.flyTo(p,7,{duration:0.5});
-  i++;
- },1800);
-}
-
-function resetJourney(){
- clearInterval(timer);
- running=false;
- route.setLatLngs([]);
- glow.setLatLngs([]);
- moving.setLatLng(points[0]);
- document.getElementById('current').innerText=
- '2026 • The Journey';
- document.getElementById('status').innerText=
- 'भारत के नक्शे पर मेरा सफर...';
- map.setView([24.5,78.5],5);
-}
- 
-/* CINEMATIC JOURNEY UPGRADE */
-
-const kmBox=document.createElement("div");
-kmBox.id="journeyCounter";
-kmBox.style.cssText=
-"margin-top:14px;padding:14px;background:#071b2b;border:1px solid #00cfff;border-radius:12px;text-align:center";
-
-kmBox.innerHTML=`
-<div style="color:#91a8bd;font-size:11px;letter-spacing:2px">DISTANCE TRAVELLED</div>
-<div id="kmValue" style="font-size:30px;color:#00eaff;font-weight:bold;margin:8px">0 KM</div>
-<div id="stopValue" style="color:#f6bd60;font-size:13px">READY TO EXPLORE</div>
-`;
-
-document.querySelector(".info").appendChild(kmBox);
-
-function distanceKM(a,b){
- const R=6371;
- const rad=x=>x*Math.PI/180;
- const dLat=rad(b[0]-a[0]);
- const dLon=rad(b[1]-a[1]);
- const x=Math.sin(dLat/2)**2+
- Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*
- Math.sin(dLon/2)**2;
- return 2*R*Math.asin(Math.sqrt(x));
-}
-
-let animationFrame=null;
-let journeyDistance=0;
-
-const segmentDistances=points.slice(1).map((p,i)=>
- distanceKM(points[i],p)
-);
-
-const totalJourneyKM=segmentDistances.reduce((a,b)=>a+b,0);
-
-window.startJourney=function(){
- if(running)return;
- running=true;
- clearInterval(timer);
- cancelAnimationFrame(animationFrame);
-
- route.setLatLngs([]);
- glow.setLatLngs([]);
-
- let segment=0;
- let progress=0;
- journeyDistance=0;
-
- const duration=1800;
- let lastTime=null;
-
- document.getElementById("status").innerText=
- "Your cinematic journey begins...";
-
- function animate(time){
-  if(!running)return;
-  if(!lastTime)lastTime=time;
-
-  const delta=Math.min(time-lastTime,50);
-  lastTime=time;
-  progress+=delta/duration;
-
-  if(segment>=points.length-1){
-   running=false;
-   route.setLatLngs(points);
-   glow.setLatLngs(points);
-
-   document.getElementById("kmValue").innerText=
-   Math.round(totalJourneyKM)+" KM";
-
-   document.getElementById("stopValue").innerText=
-   "2026 • JOURNEY COMPLETED";
-
-   document.getElementById("current").innerText=
-   "THE JOURNEY CONTINUES";
-
-   document.getElementById("status").innerText=
-   "Every road has a story.";
-
-   return;
-  }
-
-  if(progress>=1){
-   progress=0;
-   journeyDistance+=segmentDistances[segment];
-   segment++;
-   lastTime=time;
-
-   map.flyTo(points[segment],7,{
-    duration:1.3,
-    easeLinearity:0.25
-   });
-  }
-
-  const a=points[segment];
-  const b=points[segment+1];
-
-  const current=[
-   a[0]+(b[0]-a[0])*progress,
-   a[1]+(b[1]-a[1])*progress
-  ];
-
-  const partial=segmentDistances[segment]*progress;
-
-  const path=points.slice(0,segment+1);
-  path.push(current);
-
-  route.setLatLngs(path);
-  glow.setLatLngs(path);
-  moving.setLatLng(current);
-
-  document.getElementById("kmValue").innerText=
-   Math.round(journeyDistance+partial)+" KM";
-
-  document.getElementById("current").innerText=
-   locations[segment+1].name;
-
-  document.getElementById("stopValue").innerText=
-   "STOP "+(segment+2)+" / "+locations.length+
-   " • 2026";
-
-  document.getElementById("status").innerText=
-   locations[segment+1].state+
-   " • CINEMATIC JOURNEY";
-
-  animationFrame=requestAnimationFrame(animate);
- }
-
- map.flyTo(points[0],6,{duration:1.5});
- animationFrame=requestAnimationFrame(animate);
-};
-
-window.resetJourney=function(){
- running=false;
- cancelAnimationFrame(animationFrame);
- clearInterval(timer);
-
- journeyDistance=0;
- route.setLatLngs([]);
- glow.setLatLngs([]);
- moving.setLatLng(points[0]);
-
- document.getElementById("kmValue").innerText="0 KM";
- document.getElementById("stopValue").innerText=
- "READY TO EXPLORE";
-
- document.getElementById("current").innerText=
- "2026 • THE JOURNEY";
-
- document.getElementById("status").innerText=
- "भारत के नक्शे पर मेरा सफर...";
-
- map.setView([24.5,78.5],5);
-};
-
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Life Journey 2026</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070b14;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px 12px;background:#111b2d}
-h1{color:#65dfff;font-size:25px;margin:5px}
-.sub{color:#aabbd0;font-size:12px}
-.container{max-width:900px;margin:auto;padding:14px}
-.panel{background:#111c30;border:1px solid #293c58;border-radius:15px;padding:16px;margin-bottom:14px}
-#map{height:430px;border-radius:13px;border:2px solid #263e59}
-h2{font-size:17px;color:#70dfff}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#1b2b43;border-radius:12px;padding:13px}
-.stat strong{display:block;font-size:23px;color:#ffd16b;margin-top:7px}
-.stat small{color:#aabbd0}
-button{border:0;border-radius:9px;padding:13px;background:#f5b94c;color:#111;font-weight:bold;font-size:14px}
-.controls{display:flex;gap:10px}
-.controls button{flex:1}
-#places div{padding:11px 4px;border-bottom:1px solid #293c58;font-size:13px}
-#status{color:#70dfff;margin-top:12px}
-.footer{text-align:center;color:#8192a9;font-size:10px;padding:18px}
+body{margin:0;background:#050914;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px 12px}
+header small{color:#48baff;letter-spacing:4px}
+h1{font-size:30px;margin:8px 0}
+.sub{color:#9aabc2;font-size:12px}
+.stage{width:min(100%,430px);margin:auto;padding:12px}
+.poster{background:linear-gradient(160deg,#101e35,#050914);border:1px solid #263b5c;border-radius:22px;padding:18px;overflow:hidden}
+.hero{text-align:center;padding:14px 0}
+.hero h2{font-size:42px;margin:8px 0;color:#56c8ff}
+.hero p{color:#a8bad0;font-size:12px}
+.tag{display:inline-block;border:1px solid #3875a8;border-radius:30px;padding:7px 12px;font-size:10px;color:#a8dfff}
+#map{height:390px;border-radius:15px;border:1px solid #34516c;margin:12px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#12243a;border-radius:12px;padding:13px}
+.stat strong{display:block;font-size:21px;color:#54c8ff}
+.stat span{font-size:10px;color:#a9b9ce}
+h3{font-size:15px;margin:20px 0 10px}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.place{background:#102139;padding:10px;border-radius:9px;font-size:11px;border-left:3px solid #28aaff}
+.modes{display:grid;gap:8px}
+.mode{background:#102139;padding:12px;border-radius:10px;font-size:12px;display:flex;justify-content:space-between}
+.mode b{color:#58caff}
+.note{font-size:10px;color:#9aaec5;line-height:1.6;margin-top:15px}
+button{background:#078de0;border:0;color:white;padding:13px 17px;border-radius:10px;font-weight:bold;margin:5px 3px}
+button.secondary{background:#263950}
+.buttons{text-align:center}
+footer{text-align:center;color:#8298b1;font-size:10px;padding:20px}
+.leaflet-tooltip{background:#071b31;color:white;border:1px solid #38aaff}
 </style>
 </head>
 <body>
-
 <header>
-<h1>MY LIFE JOURNEY 2026</h1>
-<div class="sub">EVERY ROAD HAS A STORY • EVERY PLACE A MEMORY</div>
+<small>ONE YEAR • MANY MEMORIES</small>
+<h1>MY LIFE JOURNEY</h1>
+<div class="sub">2026 — A YEAR ON THE ROAD</div>
 </header>
 
-<div class="container">
+<div class="stage">
+<div class="poster">
+<div class="hero">
+<div class="tag">MY 2026 TRAVEL STORY</div>
+<h2>2026</h2>
+<p>Every journey has a story. Every place has a memory.</p>
+<strong style="font-size:27px;color:#fff">5–6 LAKH KM</strong>
+<p>Self-reported yearly travel estimate</p>
+</div>
 
-<div class="panel">
-<h2>MY TRAVEL MAP 🇮🇳</h2>
 <div id="map"></div>
-<p class="sub">Blue markers = Places visited • Lines = Illustrative journey order</p>
-</div>
 
-<div class="panel">
-<h2>MY JOURNEY COUNTER</h2>
 <div class="stats">
-<div class="stat">
-<small>TRAIN JOURNEY</small>
-<strong>5,000+ KM</strong>
-<small>Estimated</small>
-</div>
-<div class="stat">
-<small>WALKING JOURNEY</small>
-<strong>1,000–1,590 KM</strong>
-<small>Estimated</small>
-</div>
-<div class="stat">
-<small>RECORDED CAR / CAB</small>
-<strong>2,270 KM</strong>
-<small>Oct–Dec Timeline</small>
-</div>
-<div class="stat">
-<small>RECORDED MOTORCYCLE</small>
-<strong>114 KM</strong>
-<small>Oct–Dec Timeline</small>
-</div>
-<div class="stat">
-<small>RECORDED WALKING</small>
-<strong>262 KM</strong>
-<small>Oct–Dec Timeline</small>
-</div>
-<div class="stat">
-<small>PLACES ON MY MAP</small>
-<strong id="placeCount">0</strong>
-<small>Named locations</small>
-</div>
-</div>
-<p class="sub">Recorded distances and estimated distances are shown separately. Do not add overlapping categories as a verified grand total.</p>
+<div class="stat"><strong id="count">0</strong><span>PLACES IN JOURNEY</span></div>
+<div class="stat"><strong id="current">Ready</strong><span>CURRENT STOP</span></div>
+<div class="stat"><strong>5–6 Lakh</strong><span>KM — YOUR ESTIMATE</span></div>
+<div class="stat"><strong>2026</strong><span>YEAR OF MEMORIES</span></div>
 </div>
 
-<div class="panel">
-<h2>THE JOURNEY EXPERIENCE</h2>
-<div class="controls">
-<button onclick="play()">▶ PLAY JOURNEY</button>
-<button onclick="reset()">↻ REPLAY</button>
-</div>
-<h2 id="current">Ready to explore</h2>
-<div id="status">Your 2026 story begins here...</div>
+<h3>📍 PLACES IN MY JOURNEY</h3>
+<div class="places" id="places"></div>
+
+<h3>🚆 TRAVEL MODES</h3>
+<div class="modes">
+<div class="mode"><span>Train — estimated</span><b>5,000+ KM</b></div>
+<div class="mode"><span>Walking — estimated</span><b>1,000–1,590 KM</b></div>
+<div class="mode"><span>Car / Cab — Oct–Dec recorded</span><b>2,270 KM</b></div>
+<div class="mode"><span>Motorcycle — Oct–Dec recorded</span><b>114 KM</b></div>
+<div class="mode"><span>Walking — Oct–Dec recorded</span><b>262 KM</b></div>
 </div>
 
-<div class="panel">
-<h2>PLACES I VISITED</h2>
-<div id="places"></div>
+<div class="note">
+Distance figures are based on your estimates and the monthly Timeline figures you shared. Estimated and recorded walking distances may overlap. The map route is illustrative, not a verified GPS track. Individual route distances and travel dates are not yet verified.
 </div>
 
-<div class="footer">
-EVERY ROAD HAS A STORY • MY LIFE JOURNEY 2026
+<div class="buttons">
+<button onclick="playJourney()">▶ PLAY JOURNEY</button>
+<button class="secondary" onclick="resetJourney()">↻ REPLAY</button>
 </div>
 </div>
+</div>
+<footer>MY LIFE • MY MEMORIES • MY JOURNEY 2026</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -466,90 +98,67 @@ const locations=[
 {name:"New Delhi",state:"Delhi",lat:28.6139,lng:77.2090},
 {name:"Kashmere Gate",state:"Delhi",lat:28.6675,lng:77.2282},
 {name:"Ajmer",state:"Rajasthan",lat:26.4499,lng:74.6399},
-{name:"Marwar",state:"Rajasthan",lat:25.7500,lng:73.6000},
-{name:"Rebari",state:"Rajasthan",lat:26.0000,lng:73.5000},
+{name:"Marwar",state:"Rajasthan",lat:25.8,lng:73.3},
+{name:"Rebari",state:"Rajasthan",lat:25.7,lng:73.5},
 {name:"Gurugram",state:"Haryana",lat:28.4595,lng:77.0266},
 {name:"Surat",state:"Gujarat",lat:21.1702,lng:72.8311},
 {name:"Ahmedabad",state:"Gujarat",lat:23.0225,lng:72.5714},
 {name:"Jamnagar",state:"Gujarat",lat:22.4707,lng:70.0577},
-{name:"Santalpur",state:"Gujarat",lat:23.7980,lng:71.0830},
-{name:"Dholavira",state:"Gujarat",lat:23.8870,lng:70.2170},
+{name:"Santalpur",state:"Gujarat",lat:23.7800,lng:71.1800},
+{name:"Dholavira",state:"Gujarat",lat:23.8870,lng:70.2100},
 {name:"Sikka",state:"Gujarat",lat:22.4250,lng:69.8410}
 ];
 
-const map=L.map('map').setView([24.5,78.5],5);
-
-L.tileLayer(
-'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-{attribution:'Tiles © Esri',maxZoom:18}
-).addTo(map);
-
-const markers=[];
-locations.forEach((p,i)=>{
-let m=L.circleMarker([p.lat,p.lng],{
-radius:7,color:'#fff',weight:2,
-fillColor:'#00d9ff',fillOpacity:1
+const map=L.map('map').setView([24.5,76],5);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+attribution:'Tiles © Esri',maxZoom:18
 }).addTo(map);
+
+const markers=locations.map((p,i)=>{
+const m=L.circleMarker([p.lat,p.lng],{
+radius:7,color:'#fff',weight:2,fillColor:'#009dff',fillOpacity:1
+}).addTo(map);
+m.bindTooltip(p.name,{direction:'top'});
 m.bindPopup('<b>'+p.name+'</b><br>'+p.state);
-markers.push(m);
+return m;
 });
 
-const route=L.polyline([],{color:'#00d9ff',weight:4}).addTo(map);
+document.getElementById('count').innerText=locations.length;
+document.getElementById('places').innerHTML=locations.map(p=>
+'<div class="place">📍 '+p.name+'<br><small>'+p.state+'</small></div>'
+).join('');
+
 let index=0,timer=null;
+const route=L.polyline([],{color:'#00aaff',weight:4}).addTo(map);
 
-document.getElementById('placeCount').innerText=locations.length;
-
-document.getElementById('places').innerHTML=
-locations.map((p,i)=>
-'<div>📍 <b>'+p.name+'</b> — '+p.state+
-'<br><small style="color:#9bb2ca">Map location '+(i+1)+'</small></div>'
-).join('')+
-'<div>📍 Madhya Pradesh — Location pending</div>';
-
-function play(){
+function playJourney(){
 if(timer)return;
-if(index>=locations.length)index=0;
-
-document.getElementById('status').innerText='Your journey is moving...';
-
+if(index>=locations.length)resetJourney();
+document.getElementById('current').innerText='Journey...';
 timer=setInterval(()=>{
 if(index>=locations.length){
-clearInterval(timer);
-timer=null;
-document.getElementById('current').innerText='THE JOURNEY CONTINUES ❤️';
-document.getElementById('status').innerText='Every place has a memory. Every road has a story.';
-map.fitBounds(route.getBounds(),{padding:[25,25]});
+clearInterval(timer);timer=null;
+document.getElementById('current').innerText='Complete ❤️';
+map.fitBounds(route.getBounds(),{padding:[20,20]});
 return;
 }
-
-let p=locations[index];
+const p=locations[index];
 route.addLatLng([p.lat,p.lng]);
 markers[index].openPopup();
-map.flyTo([p.lat,p.lng],7,{duration:1.1});
-
+map.flyTo([p.lat,p.lng],8,{duration:1});
 document.getElementById('current').innerText=p.name;
-document.getElementById('status').innerText=
-p.state+' • STOP '+(index+1)+' / '+locations.length;
-
 index++;
 },1800);
 }
 
-function reset(){
-clearInterval(timer);
-timer=null;
+function resetJourney(){
+if(timer){clearInterval(timer);timer=null;}
 index=0;
 route.setLatLngs([]);
 markers.forEach(m=>m.closePopup());
-document.getElementById('current').innerText='Ready to explore';
-document.getElementById('status').innerText='2026 • THE JOURNEY';
-map.setView([24.5,78.5],5);
+document.getElementById('current').innerText='Ready';
+map.setView([24.5,76],5);
 }
 </script>
 </body>
 </html>
-
-</script>
-</body>
-</html>
-
